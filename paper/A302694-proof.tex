@@ -1,0 +1,565 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{url}
+\usepackage[unicode,hidelinks,
+  pdftitle={The least multiplier that makes a number a sum of three squares: A proof of the conjecture in OEIS entry A302694},
+  pdfauthor={Roy},
+  pdfsubject={OEIS A302694, sums of three squares},
+  pdfkeywords={OEIS A302694, A002828, three squares, Gauss-Legendre, Lean}]{hyperref}
+
+\newcommand{\Two}{\operatorname{Two}}
+\newcommand{\Thr}{\operatorname{Three}}
+\newcommand{\Sev}{\operatorname{IsSeven}}
+\newcommand{\Asq}{A}
+\newcommand{\NN}{\mathbb{N}}
+\renewcommand{\labelenumi}{(\roman{enumi})}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The least multiplier that makes a number a sum of three squares\\
+{\large A proof of the conjecture in OEIS entry A302694}}
+\author{Roy}
+\date{27 December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+For $n \ge 1$ let $a(n)$ be the least $k$ such that $kn$ is a sum of three
+squares of integers but not of two. We prove that $a(n) \in \{1,2,3,6\}$ and
+determine which value occurs: $a(n)=1$ exactly when $n$ is a sum of three
+squares but not of two; $a(n)=2$ exactly when $n = 4^{\alpha}(8\beta+7)$;
+$a(n)=3$ exactly when $n$ is a sum of two squares and $3n$ is a sum of three;
+$a(n)=6$ exactly when $n$ is a sum of two squares and $3n$ is not a sum of
+three. The last case is given a second form: $n = 4^{\alpha}m$ with $m$ odd,
+$m \equiv 5 \pmod 8$, and $m$ a sum of two squares. The only external input for
+Theorems~\ref{thm:main}--\ref{thm:sixform} is the Gauss--Legendre three-square
+theorem, for which a complete formal proof is part of the accompanying
+verification material; the identification of $\Asq$ with OEIS A002828 in
+Section~\ref{sec:A} also uses Lagrange's four-square theorem \cite{lagrange}, and nothing else
+is assumed. All of the arithmetic is elementary apart from those two theorems;
+the classification is proved in full, with no case left to computation.
+\end{abstract}
+
+\vspace{1em}
+\noindent Disclosure. Roy is a pseudonym. This work was produced with
+substantial assistance from AI systems, which generated the proof, the
+exposition, and the Lean formalization. The person behind the pseudonym
+directed the work and chose the problem, but has not independently verified
+every step of the proof. The claim of correctness rests on the accompanying
+Lean formalization, not on independent human checking.
+
+\tableofcontents
+
+\section{Statement of results}
+
+Throughout, $n,m,k,x,y,z$ denote nonnegative integers, and $\NN = \{0,1,2,\dots\}$.
+A natural number $m$ is a \emph{sum of two squares} if $m = x^2+y^2$ for some
+$x,y \in \NN$, and a \emph{sum of three squares} if $m = x^2+y^2+z^2$ for some
+$x,y,z \in \NN$. Zeros are allowed, so a square is a sum of two squares and a
+sum of two squares is a sum of three. Write
+\[
+  \Two(m) :\iff \exists x,y \in \NN,\ x^2+y^2 = m, \qquad
+  \Thr(m) :\iff \exists x,y,z \in \NN,\ x^2+y^2+z^2 = m,
+\]
+and, following Legendre's theorem,
+\[
+  \Sev(m) :\iff \exists \alpha,\beta \in \NN,\ m = 4^{\alpha}(8\beta+7).
+\]
+Let $\Asq(m)$ be the least number of squares whose sum is $m$, with $\Asq(0)=0$;
+this is OEIS A002828, and Section~\ref{sec:A} records the precise sense in which
+the definition below computes it. Finally, for $n \ge 1$, let
+\[
+  a(n) \;=\; \min\{\,k \in \NN : \Asq(kn) = 3\,\},
+\]
+the least multiplier that makes $kn$ a sum of three squares but not of two; this
+is OEIS A302694. Here $a(n)$ denotes the minimum of the displayed set, taken
+whenever that set is nonempty; that it is nonempty for every $n \ge 1$ is not
+assumed in advance. Each of the four minimality lemmas of
+Section~\ref{sec:min} exhibits an element of the set and excludes all smaller
+ones, and nonemptiness for all $n \ge 1$ is then closed in
+Section~\ref{sec:main} (proof of Theorem~\ref{thm:main}, \emph{Existence}).
+
+The question originates in OEIS entry A302694 \cite{oeis302694}, which states the
+conjecture that $a(n) \le 6$ for every $n \ge 1$ and lists the first terms of the
+sequence. That entry is the source of the conjecture and nothing more: the proof
+given here is this paper's, and no endorsement, editorial approval or publication
+by OEIS is implied.
+
+\begin{theorem}\label{thm:main}
+Let $n \ge 1$. Then
+\begin{enumerate}
+  \item $a(n) = 1 \iff \Thr(n) \wedge \neg\Two(n)$;
+  \item $a(n) = 2 \iff \Sev(n)$;
+  \item $a(n) = 3 \iff \Two(n) \wedge \Thr(3n)$;
+  \item $a(n) = 6 \iff \Two(n) \wedge \neg\Thr(3n)$.
+\end{enumerate}
+\end{theorem}
+
+The four conditions on the right are mutually exclusive, and by
+Legendre's theorem the second is equivalent to
+$\neg\Two(n) \wedge \neg\Thr(n)$. Hence:
+
+\begin{corollary}\label{cor:mem}
+For every $n \ge 1$, $a(n) \in \{1,2,3,6\}$, and each of the four values occurs
+for exactly the $n$ described in the corresponding item of
+Theorem~\ref{thm:main}. All four values are attained.
+\end{corollary}
+
+The case $a(n)=6$ has a useful second description, in which the multiplier $3$
+disappears from the statement.
+
+\begin{theorem}\label{thm:sixform}
+For every $n \ge 0$,
+\begin{align*}
+  \Two(n) \wedge \neg\Thr(3n)
+  &\iff \exists \alpha,m \in \NN \text{ with } n = 4^{\alpha}m,\ m \text{ odd},\\
+  &\qquad m \equiv 5 \pmod 8,\ \Two(m).
+\end{align*}
+\end{theorem}
+
+Sections~\ref{sec:A}--\ref{sec:prelim} collect the preliminaries,
+Section~\ref{sec:min} proves the four minimality statements,
+Section~\ref{sec:main} proves Theorem~\ref{thm:main},
+Section~\ref{sec:cor} proves Corollary~\ref{cor:mem} and
+Theorem~\ref{thm:sixform}, and Section~\ref{sec:verif} describes the formal
+verification of every step.
+
+\section{The least-number function}\label{sec:A}
+
+\begin{definition}\label{def:A}
+For $m \in \NN$ set
+\[
+  \Asq(m) \;=\;
+  \begin{cases}
+    0, & m = 0,\\
+    1, & m \ne 0 \text{ is a perfect square},\\
+    2, & m \text{ is a sum of two squares but not a square},\\
+    3, & m \text{ is a sum of three squares but not of two},\\
+    4, & \text{otherwise}.
+  \end{cases}
+\]
+\end{definition}
+
+Because squares are sums of two squares and sums of two squares are sums of
+three, the alternatives are tested in the order displayed, and $\Asq(m)$ is
+indeed the least number of squares summing to $m$; no value greater than $4$ occurs, by Lagrange's four-square theorem
+\cite{lagrange}; the value $4$ does occur, for example $\Asq(7) = 4$, since $7$ is not a sum of three squares. The
+value at $0$ is $0$, the empty sum.
+
+\begin{lemma}\label{lem:A}
+For all $m \in \NN$:
+\begin{enumerate}
+  \item $\Asq(m) = 0 \iff m = 0$;
+  \item $\Asq(m) = 1 \iff m \ne 0$ and $m$ is a perfect square;
+  \item $\Asq(m) = 3 \iff \Thr(m) \wedge \neg\Two(m)$;
+  \item if $\Two(m)$ then $\Asq(m) \le 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Immediate from Definition~\ref{def:A} by the five exhaustive cases.
+For (iii), a square is a sum of two squares, so the conditions in the definition are nested, and $\Asq(m) = 3$ exactly when $m$ is a sum of three squares but not of two.
+\end{proof}
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{The Gauss--Legendre theorem}
+
+\begin{theorem}[Gauss--Legendre]\label{thm:legendre}
+For every $m \in \NN$, $\Thr(m) \iff \neg\Sev(m)$.
+\end{theorem}
+
+The necessity is short, and we recall it because the shape of the argument is
+used again below.
+
+\begin{proof}[Proof of necessity]
+Squares modulo $8$ are $0,1,4$, so a sum of three squares is never
+$\equiv 7 \pmod 8$. Moreover, if $4 \mid x^2+y^2+z^2$ then $x,y,z$ are all even:
+squares modulo $4$ are $0$ or $1$, and a sum of three elements of $\{0,1\}$ that
+is $0$ modulo $4$ must be $0+0+0$. Hence $\Thr(4m) \Rightarrow \Thr(m)$ for all
+$m$. If now $m = 4^{\alpha}(8\beta+7)$ and $\Thr(m)$, iterating this descent
+$\alpha$ times gives $\Thr(8\beta+7)$, contradicting $8\beta+7 \equiv 7 \pmod 8$.
+\end{proof}
+
+The sufficiency is the classical theorem of Gauss and Legendre. After removing
+the largest power of $4$ dividing $m$ (which changes neither $\Thr$ nor
+$\Sev$), and after the standard reduction to the case $m \not\equiv 7 \pmod 8$, one
+shows that such an $m$ is represented by the ternary form $x^2+y^2+z^2$. The
+argument is carried out in full in the accompanying library
+\texttt{ThreeSquaresLib} (files \texttt{Arith}, \texttt{Construct},
+\texttt{Minkowski}, \texttt{Unimodular}, \texttt{Main}): the representation is
+obtained from a unimodular form constructed from the parameters of
+\texttt{Arith}, with Minkowski's convex body theorem supplying the vector of
+small norm. Nothing below depends on the details; only
+Theorem~\ref{thm:legendre} is used.
+
+\subsection{Elementary closure properties}
+
+\begin{lemma}[multiplicative identities]\label{lem:closure}
+If $m = x^2+y^2$, then
+\[
+  2m = (x+y)^2+(x-y)^2, \qquad
+  4m = (2x)^2+(2y)^2, \qquad
+  5m = (x+2y)^2+(2x-y)^2 .
+\]
+Consequently $\Two(m)$ implies $\Two(2m)$, $\Two(4m)$ and $\Two(5m)$.
+\end{lemma}
+
+\begin{proof}
+Expanding, $(x+y)^2+(x-y)^2 = 2x^2+2y^2$,
+$(x+2y)^2+(2x-y)^2 = 5x^2+5y^2$. The last identity is the classical
+composition of the forms $x^2+y^2$ and $1^2+2^2$. The differences $x-y$ and
+$2x-y$ are taken in $\mathbb{Z}$; since only their squares occur, the
+representations are by integers, and taking absolute values gives witnesses in
+$\NN$.
+\end{proof}
+
+\begin{lemma}[powers of four]\label{lem:fourpow}
+Let $\alpha \in \NN$.
+\begin{enumerate}
+  \item $\Two(m) \Rightarrow \Two(4^{\alpha}m)$;
+  \item $\Two(4^{\alpha}m) \Rightarrow \Two(m)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) is induction on $\alpha$ using $\Two(4u) \Leftarrow \Two(u)$ from
+Lemma~\ref{lem:closure}. For (ii), suppose $x^2+y^2 = 4M$. Squares modulo $4$
+are $0,1$, and a sum of two of them is $0$ modulo $4$ only if both are $0$;
+hence $x$ and $y$ are even, $x = 2x'$, $y = 2y'$, and $M = x'^2+y'^2$. Iterating
+gives (ii).
+\end{proof}
+
+\subsection{The obstruction to two squares}
+
+\begin{lemma}\label{lem:notwo}
+For all $t,\beta \in \NN$, the number $2^{t}(8\beta+7)$ is not a sum of two
+squares.
+\end{lemma}
+
+\begin{proof}
+We argue by strong induction on $t$.
+
+\emph{$t = 0$.} Here $8\beta+7 \equiv 3 \pmod 4$, whereas a sum of two squares
+is $\equiv 0,1,2 \pmod 4$.
+
+\emph{$t = 1$.} Suppose $x^2+y^2 = 16\beta+14$. The right side is
+$\equiv 2 \pmod 4$, so $x$ and $y$ have the same parity and are not both even;
+write $x = 2u+1$, $y = 2v+1$. Then
+\[
+  x^2+y^2 = 4\bigl(u^2+u+v^2+v\bigr)+2 = 16\beta+14 ,
+\]
+hence $u^2+u+v^2+v = 4\beta+3$. But $u^2+u = u(u+1)$ and $v^2+v = v(v+1)$ are
+even, so their sum is even, a contradiction.
+
+\emph{$t \ge 2$.} If $x^2+y^2 = 2^{t}(8\beta+7)$ with $t \ge 2$, then
+$4 \mid x^2+y^2$, so $x$ and $y$ are even by the argument of
+Lemma~\ref{lem:fourpow}(ii), and dividing by $4$ gives a representation of
+$2^{t-2}(8\beta+7)$, contradicting the induction hypothesis.
+\end{proof}
+
+\begin{lemma}\label{lem:sev-double}
+If $\Sev(n)$ then $\neg\Sev(2n)$.
+\end{lemma}
+
+\begin{proof}
+Let $n = 4^{\alpha}(8\beta+7) = 2^{2\alpha}(8\beta+7)$ and suppose
+$2n = 4^{\alpha'}(8\beta'+7) = 2^{2\alpha'}(8\beta'+7)$. The numbers
+$8\beta+7$ and $8\beta'+7$ are odd, so by uniqueness of the $2$-adic valuation
+of an integer the exponents agree: $2\alpha+1 = 2\alpha'$, which is impossible.
+(Concretely, if $\alpha' \ge \alpha+1$, dividing by $2^{2\alpha+1}$ gives $8\beta+7 = 2^{2\alpha'-2\alpha-1}(8\beta'+7)$ with $2\alpha'-2\alpha-1 \ge 1$; otherwise $\alpha \ge \alpha'$, and dividing by $2^{2\alpha'}$ gives $2^{2\alpha-2\alpha'+1}(8\beta+7) = 8\beta'+7$ with $2\alpha-2\alpha'+1 \ge 1$. In either case a positive power of $2$ divides one of the odd numbers $8\beta+7$, $8\beta'+7$, which is impossible.)
+\end{proof}
+
+\begin{lemma}\label{lem:three-dvd}
+If $3 \mid x^2+y^2$, then $3 \mid x$ and $3 \mid y$.
+\end{lemma}
+
+\begin{proof}
+Squares modulo $3$ are $0$ and $1$; a sum of two of them is divisible by $3$
+only when both are $0$.
+\end{proof}
+
+\begin{lemma}\label{lem:notwo-three}
+Let $n \ge 1$. If $\Two(n)$ then $\neg\Two(3n)$.
+\end{lemma}
+
+\begin{proof}
+Suppose $3n = x^2+y^2$. By Lemma~\ref{lem:three-dvd} $x = 3x'$ and $y = 3y'$,
+so $n = 3(x'^2+y'^2)$. Put $n' = x'^2+y'^2$. Then $\Two(n')$ holds and $n' < n$, because $n = 3n'$ and $n \ge 1$; moreover $n' \ge 1$, since $3n' = n \ge 1$, and $\Two(3n')$ holds, since $3n' = n$ and $\Two(n)$ was assumed. Descending, we obtain an infinite
+strictly decreasing sequence of positive integers, which is impossible. (The
+formal argument is strong induction on $n$: from $\Two(n)$ and $\Two(3n)$ one
+produces $n' < n$ with $\Two(n')$ and $\Two(3n')$, contradicting the
+induction hypothesis.)
+\end{proof}
+
+\begin{lemma}\label{lem:notwo-form}
+For all $\alpha,\beta \in \NN$, the number $4^{\alpha}(16\beta+14)$ is not a sum
+of two squares.
+\end{lemma}
+
+\begin{proof}
+$4^{\alpha}(16\beta+14) = 2^{2\alpha+1}(8\beta+7)$, so this is
+Lemma~\ref{lem:notwo} with $t = 2\alpha+1$.
+\end{proof}
+
+\section{The four minimality lemmas}\label{sec:min}
+
+\begin{lemma}[minimality criterion]\label{lem:crit}
+Let $n \ge 1$ and $k \in \NN$. If $\Asq(kn) = 3$ and $\Asq(jn) \ne 3$ for every $j < k$,
+then $a(n) = k$.
+\end{lemma}
+
+\begin{proof}
+The set $S = \{j \in \NN : \Asq(jn) = 3\}$ is nonempty, since $k \in S$, so it
+has a least element $a(n)$. As $k \in S$ we have $a(n) \le k$; and $a(n) < k$
+would put an element of $S$ below $k$, contrary to the hypothesis.
+\end{proof}
+
+\begin{remark}\label{rem:min}
+Throughout, $a(n)$ is the minimum $\min S_n$ of the defining set
+$S_n = \{j \in \NN : \Asq(jn) = 3\}$, an operation that presupposes
+$S_n \ne \emptyset$. Lemma~\ref{lem:crit} is therefore a statement about a
+particular nonempty $S_n$: its hypothesis supplies an element $k \in S_n$ and
+excludes everything below it, so no nonemptiness is assumed for other $n$. The
+lemmas of this section use it only in that form. Nonemptiness of $S_n$ for
+every $n \ge 1$, and hence well-definedness of $a(n)$ for all $n \ge 1$, is
+closed in Section~\ref{sec:main} (proof of Theorem~\ref{thm:main},
+\emph{Existence}), and only after those four lemmas are available.
+\end{remark}
+
+\begin{lemma}\label{lem:a1}
+Let $n \ge 1$. If $\Thr(n)$ and $\neg\Two(n)$, then $a(n) = 1$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:A}(iii), $\Asq(n) = 3$, so $k = 1$ is admissible in
+Lemma~\ref{lem:crit}. The only smaller value is $j = 0$, and
+$\Asq(0) = 0 \ne 3$.
+\end{proof}
+
+\begin{lemma}\label{lem:a2}
+Let $n \ge 1$. If $\neg\Thr(n)$, then $a(n) = 2$.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:legendre}, $\Sev(n)$; write $n = 4^{\alpha}(8\beta+7)$.
+Then $2n = 4^{\alpha}(16\beta+14)$.
+By Lemma~\ref{lem:sev-double}, $\neg\Sev(2n)$, so $2n$ is a sum of three squares
+by Theorem~\ref{thm:legendre}; and $2n$ is not a sum of two squares by
+Lemma~\ref{lem:notwo-form}. Hence $\Asq(2n) = 3$ by Lemma~\ref{lem:A}(iii). For $j < 2$: $\Asq(0) = 0$, and
+$\Asq(n) \ne 3$ because $n$ is not a sum of three squares. The criterion
+(Lemma~\ref{lem:crit}) gives $a(n) = 2$.
+\end{proof}
+
+\begin{lemma}\label{lem:a3}
+Let $n \ge 1$. If $\Two(n)$ and $\Thr(3n)$, then $a(n) = 3$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:notwo-three}, $3n$ is not a sum of two squares, and by
+hypothesis it is a sum of three; so $\Asq(3n) = 3$ by Lemma~\ref{lem:A}(iii).
+For $j < 3$: $\Asq(0) = 0$; $\Asq(n) \le 2$ and $\Asq(2n) \le 2$ by
+Lemma~\ref{lem:A}(iv), using $\Two(n)$ and $\Two(2n)$
+(Lemma~\ref{lem:closure}). Hence $a(n) = 3$.
+\end{proof}
+
+\begin{lemma}\label{lem:a6}
+Let $n \ge 1$. If $\Two(n)$ and $\neg\Thr(3n)$, then $a(n) = 6$.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:legendre}, $\Sev(3n)$; write $3n = 4^{\alpha}(8\beta+7)$.
+Then $6n = 2\cdot 3n = 4^{\alpha}(16\beta+14)$.
+$\neg\Sev(6n)$ by Lemma~\ref{lem:sev-double}, so $6n$ is a sum of three squares
+(Theorem~\ref{thm:legendre}); and $6n$ is not a sum of two squares
+(Lemma~\ref{lem:notwo-form}). Hence $\Asq(6n) = 3$.
+
+For $j < 6$: $\Asq(0) = 0$; $\Asq(n) \le 2$ and $\Asq(2n) \le 2$ as in
+Lemma~\ref{lem:a3}; $\Asq(3n) \ne 3$ because $3n$ is not a sum of three
+squares; $\Asq(4n) \le 2$ because $\Two(4n)$ (Lemma~\ref{lem:closure}); and
+$\Asq(5n) \le 2$ because $\Two(5n)$ (Lemma~\ref{lem:closure}). All six values
+are therefore excluded, and $a(n) = 6$.
+\end{proof}
+
+\section{Proof of the main theorem}\label{sec:main}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Existence.} Let $n \ge 1$. If $\Two(n)$ and $\Thr(3n)$, then $a(n) = 3$ by
+Lemma~\ref{lem:a3}; if $\Two(n)$ and $\neg\Thr(3n)$, then $a(n) = 6$ by
+Lemma~\ref{lem:a6}; if $\neg\Two(n)$ and $\Thr(n)$, then $a(n) = 1$ by
+Lemma~\ref{lem:a1}; and if $\neg\Two(n)$ and $\neg\Thr(n)$, then $a(n) = 2$ by
+Lemma~\ref{lem:a2}. These four cases exhaust the possibilities, so the set of
+admissible multipliers is nonempty and $a(n)$ is well defined. Since the four
+cases are pairwise disjoint and exhaustive and the four values $1,2,3,6$ are
+pairwise distinct, the forward directions of (i)--(iv) follow from the same four
+lemmas: if $a(n)$ is one of those values, then $n$ lies in only one of the four
+cases, namely the case whose lemma yields that value, and that case is exactly
+the right-hand side of the corresponding item. The four paragraphs below carry
+out that deduction directly; the backward directions are the four lemmas
+themselves. In particular,
+\begin{equation}\label{eq:hspec}
+  \Asq\bigl(a(n)\,n\bigr) = 3
+\end{equation}
+by definition of $a(n)$ as the least element.
+
+\emph{(i).} If $a(n) = 1$ then $\Asq(n) = 3$ by \eqref{eq:hspec}, so $\Thr(n)$
+and $\neg\Two(n)$ by Lemma~\ref{lem:A}(iii). Conversely
+Lemma~\ref{lem:a1}.
+
+\emph{(ii).} If $a(n) = 2$ then $\Asq(2n) = 3$ by \eqref{eq:hspec}, so $2n$ is
+not a sum of two squares (Lemma~\ref{lem:A}(iii)); then $n$ is not either, since
+$\Two(n)$ would give $\Two(2n)$ by Lemma~\ref{lem:closure}. Suppose
+$\neg\Sev(n)$; then $\Thr(n)$ by Theorem~\ref{thm:legendre}, so $a(n) = 1$ by
+Lemma~\ref{lem:a1}, contradicting $a(n) = 2$. Hence $\Sev(n)$. Conversely, if $\Sev(n)$ then $\neg\Thr(n)$ by Theorem~\ref{thm:legendre}, so $a(n) = 2$ by Lemma~\ref{lem:a2}.
+
+\emph{(iii).} If $a(n) = 3$ then $\Asq(3n) = 3$ by \eqref{eq:hspec}, so
+$\Thr(3n)$. If $n$ were not a sum of two squares, then $\Thr(n)$ would give
+$a(n) = 1$ (Lemma~\ref{lem:a1}) and $\neg\Thr(n)$ would give $a(n) = 2$
+(Lemma~\ref{lem:a2}); both contradict $a(n) = 3$. Hence $\Two(n)$. Conversely
+Lemma~\ref{lem:a3}.
+
+\emph{(iv).} Suppose $a(n) = 6$. First, $n$ is a sum of two squares: if it were not, then $\Thr(n)$ would give
+$a(n) = 1$ (Lemma~\ref{lem:a1}) and $\neg\Thr(n)$ would give $a(n) = 2$
+(Lemma~\ref{lem:a2}), both contradicting $a(n) = 6$. Now $3n$ is not a sum of
+three squares: if it were, Lemma~\ref{lem:a3} would give $a(n) = 3$, again a
+contradiction. Hence $\Two(n) \wedge \neg\Thr(3n)$, and the converse is
+Lemma~\ref{lem:a6}.
+\end{proof}
+
+\section{The value set and the case $a(n)=6$}\label{sec:cor}
+
+\begin{proof}[Proof of Corollary~\ref{cor:mem}]
+Let $n \ge 1$. Split first on $\Two(n)$: in the branch where $\Two(n)$, on $\Thr(3n)$, and in the branch where $\neg\Two(n)$, on $\Thr(n)$. If $\Two(n)$ and
+$\Thr(3n)$, then $a(n) = 3$ by Theorem~\ref{thm:main}(iii). If $\Two(n)$ and
+$\neg\Thr(3n)$, then $a(n) = 6$ by (iv). If $\neg\Two(n)$ and $\Thr(n)$, then
+$a(n) = 1$ by (i). If $\neg\Two(n)$ and $\neg\Thr(n)$, then $\Sev(n)$ by
+Theorem~\ref{thm:legendre} and $a(n) = 2$ by (ii). The four cases are exhaustive, and the
+right-hand sides of (i)--(iv) are pairwise incompatible. For (ii) this needs one
+word: $\Sev(n)$ implies $\neg\Thr(n)$ by Theorem~\ref{thm:legendre}, hence
+$\neg\Two(n)$, because a sum of two squares is a sum of three squares. So (i)
+and (ii) both force $\neg\Two(n)$ and are separated by $\Thr(n)$, while (iii)
+and (iv) both force $\Two(n)$ and are separated by $\Thr(3n)$. Hence exactly
+one of the four alternatives holds.
+
+The value set is not merely a subset of $\{1,2,3,6\}$: each value is attained.
+Indeed $a(3) = 1$, since $3 = 1^2+1^2+1^2$ is a sum of three squares and
+$3 \equiv 3 \pmod 4$ is not a sum of two; $a(7) = 2$, since
+$7 = 4^0(8\cdot 0+7)$; $a(1) = 3$, since $1 = 1^2$ is a sum of two squares and
+$3\cdot 1 = 3$ is a sum of three; and $a(5) = 6$, since $5 = 2^2+1^2$ is a sum
+of two squares and $3 \cdot 5 = 15 = 8\cdot 1 + 7$ is not a sum of three.
+Hence the value set of $a$ on $n \ge 1$ is exactly $\{1,2,3,6\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sixform}]
+\emph{Only if.} Let $\Two(n)$ and $\neg\Thr(3n)$. By Theorem~\ref{thm:legendre},
+$\Sev(3n)$; write $3n = 4^{\alpha}(8\beta+7)$. Since $3$ is prime and $3 \nmid 4^{\alpha}$, while $3 \mid 4^{\alpha}(8\beta+7)$, we have $3 \mid 8\beta+7$; put
+$m = (8\beta+7)/3 \in \NN$, so that $n = 4^{\alpha}m$. The number $m$ is a
+quotient of two odd numbers, hence odd. Modulo $8$ we have $8\beta+7 \equiv 7$
+and $3m = 8\beta+7 \equiv 7$; as $3 \cdot 3 \equiv 1 \pmod 8$, multiplication by
+$3$ gives $m \equiv 3 \cdot 7 = 21 \equiv 5 \pmod 8$. Finally $\Two(m)$ by
+Lemma~\ref{lem:fourpow}(ii), applied to $\Two(n) = \Two(4^{\alpha}m)$.
+
+\emph{If.} Let $n = 4^{\alpha}m$ with $m$ odd, $m \equiv 5 \pmod 8$ and
+$\Two(m)$. Then $\Two(n)$ by Lemma~\ref{lem:fourpow}(i). Write $m = 8q+5$ with
+$q = (m-5)/8 \in \NN$; then
+\[
+  3m = 24q+15 = 8(3q+1)+7 ,
+\]
+so $\Sev(3m)$ (with exponent $0$ and $\beta = 3q+1$), and hence
+$3n = 4^{\alpha}\cdot 3m = 4^{\alpha}(8(3q+1)+7)$ satisfies $\Sev(3n)$.
+By Theorem~\ref{thm:legendre}, $3n$ is not a sum of three squares.
+\end{proof}
+
+\begin{remark}
+Combining Theorem~\ref{thm:sixform} with Theorem~\ref{thm:main}(iv): for $n \ge 1$
+one has $a(n) = 6$ if and only if $n = 4^{\alpha}m$ where $m$ is odd,
+$m \equiv 5 \pmod 8$, and $m$ is a sum of two squares. For example $m = 5$ gives
+$n = 5, 20, 80, \dots$ with $a(n) = 6$, while $m = 13 \equiv 5 \pmod 8$ is a sum
+of two squares ($13 = 2^2+3^2$) and gives $a(13) = 6$; the odd number $m = 21 \equiv 5 \pmod 8$ is not a sum of two squares, and indeed $a(21) = 1$, since $21 = 4^2+2^2+1^2$ is a sum of three squares and not of two.
+\end{remark}
+
+\section{Formal verification}\label{sec:verif}
+
+Every definition, lemma and theorem stated above is formalized, with complete
+proofs, in the Lean~4 file \texttt{A302694.lean}. The file contains the
+definitions of $\Two$, $\Thr$ and $\Sev$, the least-number function $\Asq$
+(Definition~\ref{def:A}) and $a$, the lemmas of
+Sections~\ref{sec:A}--\ref{sec:min}, and the three results
+Theorems~\ref{thm:main} and~\ref{thm:sixform} and
+Corollary~\ref{cor:mem}. No step is assumed: the file contains no
+\texttt{sorry}, no axiom declaration, and no unproved assertion. In particular
+the Gauss--Legendre theorem (Theorem~\ref{thm:legendre}) is not taken as a
+hypothesis; it is proved in the accompanying library \texttt{ThreeSquaresLib},
+which is included with the development.
+
+The library \texttt{ThreeSquaresLib} is the work of Juan Pablo Traverso Gianini,
+distributed under the Apache License, Version~2.0, and is reproduced here
+byte-identically as published at
+\begin{center}
+\url{https://github.com/jtraverso/three-squares-gauss-legendre}
+\end{center}
+(five files: \texttt{Arith}, \texttt{Construct}, \texttt{Minkowski},
+\texttt{Unimodular}, \texttt{Main}). Its copyright and license notices are
+retained unaltered. It provides the single external theorem used above,
+\texttt{ThreeSquares.sum\_three\_sq\_iff}, which is the content of
+Theorem~\ref{thm:legendre}.
+
+The development is checked against Lean \texttt{v4.38.0-rc2} together with
+Mathlib at commit \texttt{8c9d7de22f7653b6ab8274b95194b1455e78b241}. The file
+also records the combined statement \texttt{a\_eq\_six\_iff}, which chains the
+fourth case of Theorem~\ref{thm:main} with the closed form of
+Theorem~\ref{thm:sixform}, and the value-attainment statement
+\texttt{a\_range}, which is $a(3)=1$, $a(7)=2$, $a(1)=3$, $a(5)=6$, the four
+examples of Corollary~\ref{cor:mem}; together with \texttt{a\_mem} it pins the
+value set to exactly $\{1,2,3,6\}$. It ends with \texttt{\#print axioms}
+commands for the six results, whose output is:
+
+\begin{verbatim}
+'A302694.main' depends on axioms: [propext, choice, Quot.sound]
+'A302694.a_mem' depends on axioms: [propext, choice, Quot.sound]
+'A302694.a_range' depends on axioms: [propext, choice, Quot.sound]
+'A302694.six_form' depends on axioms: [propext, choice, Quot.sound]
+'A302694.a_eq_six_iff' depends on axioms: [propext, choice, Quot.sound]
+'A302694.legendre' depends on axioms: [propext, choice, Quot.sound]
+\end{verbatim}
+
+\noindent Here \texttt{choice} is \texttt{Classical.choice}, the axiom of
+choice, and \texttt{propext} and \texttt{Quot.sound} are the other two standard
+axioms of Lean's foundation. No further axiom occurs, and in particular no proof
+is admitted anywhere in the development.
+
+\begin{thebibliography}{9}
+\bibitem{oeis302694} OEIS Foundation Inc., \emph{The On-Line Encyclopedia of
+Integer Sequences}, entry A302694 (source of the conjecture) and entry A002828,
+\url{https://oeis.org/A302694}, \url{https://oeis.org/A002828};
+accessed 27 December 2026.
+\bibitem{legendre} A.-M. Legendre, \emph{Essai sur la th\'eorie des nombres},
+Duprat, Paris, 1798; A.-M. Legendre, \emph{Th\'eorie des nombres}, 3rd ed.,
+Firmin Didot, Paris, 1830.
+\bibitem{lagrange} J.-L. Lagrange, \emph{D\'emonstration d'un th\'eor\`eme
+d'arithm\'etique}, Nouveaux M\'emoires de l'Acad\'emie royale des sciences et
+belles-lettres de Berlin, 1770 (printed 1772), pp.~123--133; reprinted in
+\emph{\OE uvres de Lagrange}, vol.~3, Gauthier-Villars, Paris, 1869,
+pp.~189--201.
+\bibitem{gauss} C.~F. Gauss, \emph{Disquisitiones Arithmeticae}, Fleischer,
+Leipzig, 1801.
+\bibitem{traverso} J.~P. Traverso Gianini, \emph{Three squares: a formal proof
+of the Gauss--Legendre theorem} (Lean~4 library \texttt{ThreeSquaresLib}),
+Apache License 2.0,
+\url{https://github.com/jtraverso/three-squares-gauss-legendre}.
+\end{thebibliography}
+
+\end{document}
+
