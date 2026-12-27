@@ -2,6 +2,8 @@
 
 For n ≥ 1 let a(n) be the least k such that kn is a sum of three squares of integers but not of two. This is OEIS entry [A302694](https://oeis.org/A302694), which conjectured that a(n) ≤ 6 for every n.
 
+Archived on Zenodo with DOI [10.5281/zenodo.25687523](https://doi.org/10.5281/zenodo.25687523).
+
 This repository contains a proof of the conjecture and an exact classification: a(n) = 1 exactly when n is a sum of three squares but not of two; a(n) = 2 exactly when n = 4^α(8β+7); a(n) = 3 exactly when n is a sum of two squares and 3n is a sum of three; a(n) = 6 exactly when n is a sum of two squares and 3n is not a sum of three, equivalently n = 4^α·m with m odd, m ≡ 5 (mod 8), and m a sum of two squares.
 
 ## Contents
