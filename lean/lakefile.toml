@@ -1,0 +1,20 @@
+name = "a302694"
+version = "1.0.0"
+defaultTargets = ["A302694"]
+requiresModuleSystem = true
+
+[leanOptions]
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "8c9d7de22f7653b6ab8274b95194b1455e78b241"
+
+[[lean_lib]]
+name = "ThreeSquaresLib"
+globs = ["ThreeSquaresLib.+"]
+
+[[lean_lib]]
+name = "A302694"
+roots = ["A302694"]
